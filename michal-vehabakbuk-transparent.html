@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מיכל והבקבוק</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            background-image: url("https://images.unsplash.com/photo-1544367567-0f2fcb009e0b");
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.6); /* ~60% transparent */
+            max-width: 520px;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(6px);
+        }
+        input {
+            padding: 8px;
+            margin: 6px;
+            width: 80%;
+        }
+        button {
+            padding: 8px 18px;
+            font-size: 15px;
+            margin: 6px;
+            cursor: pointer;
+            border-radius: 18px;
+            border: none;
+            background: #6fbf73;
+            color: white;
+        }
+        button.grade {
+            background: #4a90e2;
+        }
+        button.end {
+            background: #e74c3c;
+        }
+        .question {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .turn {
+            margin-top: 10px;
+            color: #222;
+            font-weight: bold;
+        }
+        .score {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .logo {
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            width: 40px;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>מיכל והבקבוק</h2>
+
+    <input id="player1" placeholder="שם שחקן 1">
+    <input id="player2" placeholder="שם שחקן 2">
+
+    <div class="score" id="scoreText"></div>
+
+    <div class="turn" id="turnText">הכניסו שמות כדי להתחיל</div>
+
+    <button onclick="spinQuestion()">🎯 סובב שאלה</button>
+
+    <div class="question" id="questionText"></div>
+
+    <div id="grading" style="display:none;">
+        <p>דרגו את התשובה (1–5):</p>
+        <button class="grade" onclick="givePoint(1)">1</button>
+        <button class="grade" onclick="givePoint(2)">2</button>
+        <button class="grade" onclick="givePoint(3)">3</button>
+        <button class="grade" onclick="givePoint(4)">4</button>
+        <button class="grade" onclick="givePoint(5)">5</button>
+    </div>
+
+    <button class="end" onclick="endGame()">סיום משחק</button>
+
+    <div id="result" style="margin-top:15px;font-weight:bold;"></div>
+</div>
+
+<img src="logo.png" class="logo" alt="logo">
+
+<script>
+    const questions = [
+        "מה הדבר הקטן שעושה אותך שמח/ה?",
+        "מה הדגל הירוק הכי חזק שלך?",
+        "איזו הרגל מצחיק יש לך?",
+        "על איזו דעה שינית את דעתך?",
+        "איך נראה יום מושלם מבחינתך?",
+        "מה מפחיד אותך אבל גם מרגש?",
+        "במה אתה/את גאה אבל לא תמיד אומר/ת?",
+        "איזה דגל אדום למדת בדרך הקשה?",
+        "מה ישר גורם למישהו להיות מושך בעיניך?",
+        "איזה רגע שינה אותך?"
+    ];
+
+    let currentPlayer = 1;
+    let score1 = 0;
+    let score2 = 0;
+
+    function updateScore() {
+        const p1 = document.getElementById("player1").value || "שחקן 1";
+        const p2 = document.getElementById("player2").value || "שחקן 2";
+        document.getElementById("scoreText").innerText =
+            `${p1}: ${score1} נקודות | ${p2}: ${score2} נקודות`;
+    }
+
+    function spinQuestion() {
+        document.getElementById("result").innerText = "";
+        const p1 = document.getElementById("player1").value || "שחקן 1";
+        const p2 = document.getElementById("player2").value || "שחקן 2";
+
+        const activePlayer = currentPlayer === 1 ? p1 : p2;
+        const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+
+        document.getElementById("questionText").innerText = randomQuestion;
+        document.getElementById("turnText").innerText = "התור של " + activePlayer;
+        document.getElementById("grading").style.display = "block";
+
+        updateScore();
+    }
+
+    function givePoint(point) {
+        if (currentPlayer === 1) {
+            score1 += point;
+            currentPlayer = 2;
+        } else {
+            score2 += point;
+            currentPlayer = 1;
+        }
+        document.getElementById("grading").style.display = "none";
+        updateScore();
+    }
+
+    function endGame() {
+        const p1 = document.getElementById("player1").value || "שחקן 1";
+        const p2 = document.getElementById("player2").value || "שחקן 2";
+
+        let winner = "תיקו 🤝";
+        if (score1 > score2) winner = p1 + " ניצח/ה 🏆";
+        if (score2 > score1) winner = p2 + " ניצח/ה 🏆";
+
+        document.getElementById("result").innerText =
+            `סיום המשחק! ${p1}: ${score1} | ${p2}: ${score2} — ${winner}`;
+    }
+</script>
+
+</body>
+</html>
